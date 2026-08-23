@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial Definitivo · Accio Work — De la Idea a la Orden de Producción</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230a0e1a'/><text x='50' y='68' font-size='52' text-anchor='middle'>⚡</text></svg>">
+<style>
+/* ============ BASE ============ */
+:root{
+  --bg:#0a0e1a; --card:#0f172a; --card2:#0c1526; --border:#1e3a5f;
+  --accent:#00d4ff; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --purple:#a855f7;
+  --text:#e2e8f0; --muted:#94a3b8; --dim:#64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size:16px; line-height:1.65; padding-top:66px;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%}
+a{color:var(--accent)}
+button{font-family:inherit}
+::selection{background:rgba(0,212,255,.3)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ============ PROGRESS BAR ============ */
+#progressBar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:80;
+  background:linear-gradient(90deg,var(--accent),var(--purple));
+  box-shadow:0 0 10px rgba(0,212,255,.6);transition:width .1s linear;
+}
+
+/* ============ NAVBAR ============ */
+.navbar{
+  position:fixed;top:4px;left:0;right:0;z-index:70;
+  background:rgba(10,14,26,.93);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  padding:8px 14px;
+}
+.brand{
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  font-weight:800;font-size:15px;letter-spacing:.5px;color:var(--text);
+  padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);
+}
+.brand .bolt{color:var(--accent);font-size:17px}
+.brand em{color:var(--accent);font-style:normal}
+.brand small{color:var(--dim);font-weight:600;font-size:10px;letter-spacing:2px}
+.nav-scroll{
+  flex:1;display:flex;gap:6px;overflow-x:auto;padding:4px 2px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.nav-scroll::-webkit-scrollbar{height:5px}
+.nav-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.nav-btn{
+  white-space:nowrap;padding:9px 13px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-size:13px;font-weight:600;
+  letter-spacing:.3px;cursor:pointer;transition:all .2s ease;display:flex;align-items:center;gap:6px;
+}
+.nav-btn:hover{color:var(--text);background:rgba(30,58,95,.4)}
+.nav-btn.on{
+  color:var(--accent);background:rgba(0,212,255,.1);
+  border-color:rgba(0,212,255,.45);box-shadow:0 0 12px rgba(0,212,255,.15) inset;
+}
+.nav-btn.credits-btn{border-color:rgba(168,85,247,.5);color:#d8b4fe}
+.nav-btn.credits-btn.on{background:rgba(168,85,247,.14);color:#e9d5ff;box-shadow:0 0 12px rgba(168,85,247,.2) inset}
+
+/* ============ LAYOUT ============ */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 64px}
+.page{display:none}
+.page.active{display:block;animation:pageIn .45s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ============ CARDS / HEADERS ============ */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:22px;margin-bottom:18px;
+}
+.card h3{font-size:18px;margin-bottom:10px;color:#f1f5f9;display:flex;align-items:center;gap:9px}
+.card p{color:#cbd5e1;margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin:6px 0 22px}
+.sec-icon{
+  flex-shrink:0;width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.35);
+  box-shadow:0 0 18px rgba(0,212,255,.12);
+}
+.kicker{font-size:11px;letter-spacing:2.5px;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:3px}
+.sec-head h2{font-size:clamp(21px,3.4vw,29px);line-height:1.25;color:#f8fafc}
+.sec-sub{color:var(--muted);font-size:14.5px;margin-top:6px;max-width:820px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ============ HOME ============ */
+.cover{
+  border:1px solid var(--border);border-radius:14px;overflow:hidden;
+  box-shadow:0 0 40px rgba(0,212,255,.09), 0 10px 40px rgba(0,0,0,.5);
+  margin-bottom:26px;background:#0a0e1a;
+}
+.cover-svg{display:block;width:100%;height:auto}
+.home-head{text-align:center;max-width:900px;margin:0 auto 26px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;
+  border:1px solid rgba(0,212,255,.45);background:rgba(0,212,255,.08);
+  color:var(--accent);font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:16px;animation:badgeGlow 3s ease-in-out infinite;
+}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 8px rgba(0,212,255,.15)}50%{box-shadow:0 0 20px rgba(0,212,255,.4)}}
+h1.hero{font-size:clamp(28px,5vw,46px);line-height:1.15;font-weight:800;color:#f8fafc;margin-bottom:10px}
+h1.hero .grad{
+  background:linear-gradient(90deg,var(--accent),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{font-size:clamp(16px,2.4vw,21px);color:#7dd3fc;font-weight:600;margin-bottom:16px}
+.hero-desc{color:#b6c2d6;font-size:15.5px;max-width:820px;margin:0 auto 8px}
+.quote{
+  margin:24px auto 0;max-width:840px;text-align:left;
+  border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  background:linear-gradient(90deg,rgba(0,212,255,.1),rgba(0,212,255,.02));
+  padding:18px 22px;font-size:clamp(15px,2vw,18px);font-style:italic;color:#dbeafe;
+}
+.quote::before{content:'“';color:var(--accent);font-size:30px;line-height:0;margin-right:4px;vertical-align:-8px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:26px 0 20px}
+.metric{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:16px 12px;text-align:center;transition:transform .2s, border-color .2s;
+}
+.metric:hover{transform:translateY(-3px);border-color:rgba(0,212,255,.5)}
+.metric b{display:block;font-size:22px;color:var(--accent);font-weight:800}
+.metric.mg b{color:var(--green)}.metric.ma b{color:var(--amber)}.metric.mp b{color:var(--purple)}
+.metric span{font-size:12px;color:var(--muted);line-height:1.4;display:block;margin-top:4px}
+.dt-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--border);font-size:13.5px;color:#cbd5e1;font-weight:600;
+}
+.chip b{color:var(--accent)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{
+  padding:12px 22px;border-radius:9px;border:1px solid rgba(0,212,255,.5);cursor:pointer;
+  background:rgba(0,212,255,.12);color:var(--accent);font-weight:700;font-size:14.5px;
+  transition:all .2s;letter-spacing:.3px;
+}
+.btn:hover{background:rgba(0,212,255,.22);box-shadow:0 0 18px rgba(0,212,255,.3)}
+.btn.ghost{border-color:var(--border);background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);border-color:#33507a;box-shadow:none}
+
+/* ============ CALLOUTS ============ */
+.callout{border:1px solid;border-radius:10px;padding:15px 17px;margin:16px 0;background:var(--card)}
+.co-head{font-size:12px;font-weight:800;letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.callout p{color:#cbd5e1;font-size:14.5px}
+.callout p+p{margin-top:8px}
+.callout.info{border-color:rgba(0,212,255,.5);background:rgba(0,212,255,.06)}
+.callout.info .co-head{color:var(--accent)}
+.callout.ok{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.06)}
+.callout.ok .co-head{color:var(--green)}
+.callout.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.06)}
+.callout.warn .co-head{color:var(--amber)}
+.callout.err{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.06)}
+.callout.err .co-head{color:var(--red)}
+
+/* ============ PROMPT BLOCKS ============ */
+.prompt-box{position:relative;margin-top:8px}
+pre.prompt{
+  background:#060a14;border:1px solid #14324f;border-radius:8px;padding:16px;
+  font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.65;
+  color:#c9e8f5;white-space:pre-wrap;word-break:break-word;overflow-x:auto;
+}
+.copy-btn{
+  position:absolute;top:8px;right:8px;padding:5px 11px;font-size:11.5px;font-weight:700;
+  background:#0f2438;color:#7dd3fc;border:1px solid #1e4a6f;border-radius:6px;cursor:pointer;
+}
+.copy-btn:hover{background:#164060}
+
+/* ============ TABLES ============ */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:620px}
+th{
+  background:#0c1830;color:#7dd3fc;text-align:left;font-size:13px;letter-spacing:.5px;
+  padding:11px 13px;border-bottom:2px solid var(--border);
+}
+td{padding:11px 13px;border-bottom:1px solid #16294a;font-size:14px;color:#cbd5e1;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td strong{color:#f1f5f9}
+tr:hover td{background:rgba(30,58,95,.2)}
+
+/* ============ ACCORDIONS ============ */
+.acc{border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.acc-head{
+  width:100%;display:flex;align-items:center;gap:11px;padding:15px 17px;text-align:left;
+  background:transparent;border:0;color:var(--text);font-size:15px;font-weight:700;cursor:pointer;
+}
+.acc-head:hover{background:rgba(30,58,95,.25)}
+.acc-num{
+  flex-shrink:0;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.4);color:var(--accent);font-size:13px;
+}
+.chev{margin-left:auto;color:var(--accent);transition:transform .3s;flex-shrink:0}
+.acc.open .chev{transform:rotate(180deg)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .45s ease}
+.acc.open .acc-body{max-height:1400px}
+.acc-inner{padding:2px 17px 18px;color:#cbd5e1;font-size:14.5px}
+.acc-inner ul{margin:8px 0 8px 20px}
+.acc-inner li{margin-bottom:7px}
+
+/* ============ TABS ============ */
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabbtn{
+  padding:10px 17px;border-radius:8px;border:1px solid var(--border);background:var(--card2);
+  color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;transition:all .2s;
+}
+.tabbtn:hover{color:var(--text)}
+.tabbtn.on{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.55);color:var(--accent)}
+.tabpanel{display:none}
+.tabpanel.on{display:block;animation:pageIn .35s ease}
+
+/* ============ LISTS / MISC ============ */
+ul.clean{list-style:none}
+ul.clean li{padding-left:26px;position:relative;margin-bottom:9px;color:#cbd5e1}
+ul.clean li::before{content:'▸';position:absolute;left:6px;color:var(--accent)}
+ul.clean.green li::before{content:'✔';color:var(--green)}
+ul.clean.amber li::before{content:'⚠';color:var(--amber)}
+.tag{
+  display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  border:1px solid;letter-spacing:.4px;margin:3px 4px 3px 0;
+}
+.tag.cy{color:var(--accent);border-color:rgba(0,212,255,.5);background:rgba(0,212,255,.08)}
+.tag.gr{color:var(--green);border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+.tag.am{color:var(--amber);border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}
+.tag.rd{color:#fca5a5;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08)}
+.tag.pu{color:#d8b4fe;border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.08)}
+
+/* ============ STEPPER (FASES) ============ */
+.stepper{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.stp{
+  flex:1 1 120px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--border);color:var(--muted);
+  font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s;min-height:44px;
+}
+.stp b{
+  width:24px;height:24px;flex-shrink:0;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  background:#152a4a;color:#7dd3fc;font-size:12px;
+}
+.stp:hover{border-color:#33507a;color:var(--text)}
+.stp.on{border-color:rgba(0,212,255,.6);background:rgba(0,212,255,.1);color:var(--accent)}
+.stp.on b{background:var(--accent);color:#04121f}
+
+/* ============ CASE BANNER ============ */
+.case-banner{
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  border:1px dashed rgba(245,158,11,.55);background:rgba(245,158,11,.06);
+  border-radius:10px;padding:13px 16px;margin-bottom:18px;font-size:14px;color:#fcd9a0;
+}
+
+/* ============ TIMELINE / FLOW ============ */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}
+.flow-step{
+  flex:1 1 160px;background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:13px 14px;position:relative;min-width:150px;
+}
+.flow-step b{display:block;color:var(--accent);font-size:12px;letter-spacing:1px;margin-bottom:4px}
+.flow-step span{font-size:13.5px;color:#cbd5e1}
+.flow-step::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:800;z-index:2}
+.flow-step:last-child::after{content:''}
+@media(max-width:700px){.flow-step::after{content:'↓';right:50%;top:auto;bottom:-14px;transform:translateX(50%)}}
+
+/* ============ GLOSSARY ============ */
+.search-box{
+  width:100%;padding:13px 16px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:15px;font-family:inherit;margin-bottom:18px;
+}
+.search-box:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(0,212,255,.15)}
+#glossGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.gloss-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:17px;transition:border-color .2s}
+.gloss-card:hover{border-color:rgba(0,212,255,.5)}
+.gloss-card h4{color:var(--accent);font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.gloss-card h4::before{content:'◆';font-size:10px;color:var(--purple)}
+.gloss-card p{font-size:13.8px;color:#b6c2d6}
+.no-results{color:var(--muted);text-align:center;padding:30px;display:none}
+
+/* ============ CHECKLIST ============ */
+.check-item{
+  display:flex;gap:13px;align-items:flex-start;padding:15px;border:1px solid var(--border);
+  border-radius:10px;background:var(--card);margin-bottom:10px;cursor:pointer;transition:all .2s;
+}
+.check-item:hover{border-color:rgba(34,197,94,.5)}
+.check-item input{width:20px;height:20px;accent-color:#22c55e;flex-shrink:0;margin-top:3px;cursor:pointer}
+.check-item span{font-size:14.5px;color:#cbd5e1}
+.check-item span b{color:#f1f5f9}
+.check-item.done{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.05)}
+.check-item.done span{color:#86efac}
+#checkProgress{font-size:13px;color:var(--muted);margin:10px 0 16px;font-weight:600}
+#checkProgress b{color:var(--green)}
+
+/* ============ CALCULATOR ============ */
+.calc{background:#0c1830;border:1px solid rgba(0,212,255,.35);border-radius:12px;padding:18px;margin-top:14px}
+.calc h4{color:var(--accent);font-size:15px;margin-bottom:4px}
+.calc .calc-sub{font-size:12.5px;color:var(--dim);margin-bottom:14px}
+.calc-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.calc-field{flex:1 1 150px}
+.calc-field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px;letter-spacing:.5px}
+.calc-field input{
+  width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);
+  background:#060a14;color:var(--text);font-size:15px;font-family:inherit;
+}
+.calc-field input:focus{border-color:var(--accent);outline:none}
+.presets{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.preset{
+  padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:var(--card2);
+  color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.preset:hover{color:var(--accent);border-color:rgba(0,212,255,.5)}
+.calc-out{
+  margin-top:16px;padding:15px;border-radius:9px;background:rgba(0,212,255,.06);
+  border:1px dashed rgba(0,212,255,.4);
+}
+.calc-out .big{font-size:26px;font-weight:800;color:var(--accent)}
+.calc-out .ref{font-size:13px;color:#fcd9a0;margin-top:8px}
+
+/* ============ COMPARE (enamel / reach-ce) ============ */
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:640px){.vs-grid{grid-template-columns:1fr}}
+.vs-card{border-radius:11px;padding:18px;border:1px solid}
+.vs-card h4{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.vs-card p,.vs-card li{font-size:14px;color:#cbd5e1}
+.vs-card ul{margin-left:18px;margin-top:6px}
+.vs-card li{margin-bottom:6px}
+.vs-a{border-color:rgba(0,212,255,.5);background:rgba(0,212,255,.05)}
+.vs-a h4{color:var(--accent)}
+.vs-b{border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.06)}
+.vs-b h4{color:#d8b4fe}
+.vs-b.green{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.05)}
+.vs-b.green h4{color:var(--green)}
+.vs-b.amber{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.05)}
+.vs-b.amber h4{color:var(--amber)}
+
+/* ============ CREDITS ============ */
+.credits-hero{text-align:center;max-width:760px;margin:24px auto 0}
+.credits-hero .avatar{
+  width:88px;height:88px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  font-size:38px;font-weight:800;color:#04121f;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  box-shadow:0 0 30px rgba(0,212,255,.4);
+}
+.credits-hero h3{font-size:26px;color:#f8fafc;margin-bottom:4px}
+.credits-hero .role{color:var(--accent);font-weight:700;letter-spacing:1.5px;font-size:13px;text-transform:uppercase}
+.latin{
+  text-align:center;margin-top:22px;font-style:italic;font-size:18px;color:#c4b5fd;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px 10px;
+  letter-spacing:.5px;
+}
+
+/* ============ FOOTER ============ */
+footer{
+  border-top:1px solid var(--border);background:var(--card2);
+  padding:28px 18px;text-align:center;color:var(--muted);font-size:13.5px;
+}
+footer .f-row{margin-bottom:6px}
+footer .f-latin{color:#c4b5fd;font-style:italic;margin-top:10px}
+footer .f-brand{color:var(--accent);font-weight:700}
+
+/* ============ BACK TO TOP ============ */
+#backTop{
+  position:fixed;bottom:22px;right:20px;z-index:75;width:48px;height:48px;border-radius:50%;
+  background:rgba(15,23,42,.95);border:1px solid rgba(0,212,255,.55);color:var(--accent);
+  font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);
+  transition:all .3s;box-shadow:0 4px 18px rgba(0,0,0,.5);
+}
+#backTop.show{opacity:1;pointer-events:auto;transform:none}
+#backTop:hover{background:rgba(0,212,255,.18);box-shadow:0 0 18px rgba(0,212,255,.4)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:760px){
+  .brand small{display:none}
+  .wrap{padding:16px 12px 56px}
+  .card{padding:17px 15px}
+  .sec-head{gap:12px}
+  .sec-icon{width:46px;height:46px;font-size:22px}
+  body{font-size:15.5px}
+}
+@media(max-width:400px){
+  .nav-btn{padding:9px 10px;font-size:12px}
+  .brand{padding:6px 8px;font-size:13px}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================== -->
+<!-- SVG DE PORTADA (SYMBOL COMPARTIDO HOME + CRÉDITOS) -->
+<!-- ================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#13223f"/>
+      <stop offset="58%" stop-color="#0c1528"/>
+      <stop offset="100%" stop-color="#0a0e1a"/>
+    </radialGradient>
+    <radialGradient id="coreGrad">
+      <stop offset="0%" stop-color="#b8f1ff"/>
+      <stop offset="45%" stop-color="#00d4ff"/>
+      <stop offset="100%" stop-color="#0a3d63"/>
+    </radialGradient>
+    <radialGradient id="ideaGlow">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ffd77a"/>
+    </linearGradient>
+    <radialGradient id="pinG">
+      <stop offset="0%" stop-color="#17264a"/>
+      <stop offset="100%" stop-color="#0c1428"/>
+    </radialGradient>
+    <pattern id="gridP" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#1e3a5f" stroke-opacity="0.28" stroke-width="1"/>
+    </pattern>
+    <filter id="glowF" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="clipRound"><rect x="0" y="0" width="1280" height="720" rx="20"/></clipPath>
+    <clipPath id="pinClip"><circle cx="1168" cy="128" r="41"/></clipPath>
+  </defs>
+
+  <symbol id="cover-art" viewBox="0 0 1280 720">
+    <g clip-path="url(#clipRound)">
+      <rect width="1280" height="720" fill="url(#bgGrad)"/>
+      <rect width="1280" height="720" fill="url(#gridP)" opacity="0.55"/>
+
+      <!-- línea de barrido técnico -->
+      <rect x="0" y="-6" width="1280" height="4" fill="#00d4ff" opacity="0.06">
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 730" dur="9s" repeatCount="indefinite"/>
+      </rect>
+
+      <!-- esquinas HUD -->
+      <g stroke="#1e3a5f" stroke-width="2.5" fill="none" opacity="0.9">
+        <path d="M30 66 L30 30 L66 30"/>
+        <path d="M1214 30 L1250 30 L1250 66"/>
+        <path d="M1250 654 L1250 690 L1214 690"/>
+        <path d="M66 690 L30 690 L30 654"/>
+      </g>
+
+      <!-- HUD superior -->
+      <circle cx="42" cy="47" r="4" fill="#00d4ff">
+        <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="54" y="52" font-size="13" font-weight="700" letter-spacing="2" fill="#7dd3fc" font-family="Consolas, 'Courier New', monospace">ACCIO WORK // TASKFORCE DE AGENTES IA</text>
+      <text x="1250" y="52" text-anchor="end" font-size="12" letter-spacing="1" fill="#64748b" font-family="Consolas, 'Courier New', monospace">BASE: +100M PRODUCTOS · ALIBABA.COM · 1688 · TAOBAO</text>
+
+      <!-- ================= IDEA ================= -->
+      <circle cx="180" cy="300" r="64" fill="url(#ideaGlow)">
+        <animate attributeName="r" values="58;72;58" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="2.4s" repeatCount="indefinite"/>
+        <line x1="180" y1="242" x2="180" y2="224"/>
+        <line x1="140" y1="258" x2="126" y2="245"/>
+        <line x1="220" y1="258" x2="234" y2="245"/>
+        <line x1="124" y1="300" x2="105" y2="300"/>
+        <line x1="236" y1="300" x2="255" y2="300"/>
+      </g>
+      <circle cx="180" cy="300" r="32" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+      <path d="M168 308 L176 294 L184 308 L192 294" fill="none" stroke="#ffd77a" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="166" y="333" width="28" height="9" rx="3" fill="#1e3a5f"/>
+      <rect x="171" y="345" width="18" height="6" rx="3" fill="#1e3a5f"/>
+      <text x="180" y="396" text-anchor="middle" font-size="15" font-weight="700" fill="#e2e8f0">IDEA DE PRODUCTO</text>
+      <text x="180" y="416" text-anchor="middle" font-size="12" fill="#64748b">línea de pines esmaltados</text>
+
+      <!-- mensajes de estado ciclando -->
+      <g font-size="12" fill="#7dd3fc" font-family="Consolas, 'Courier New', monospace" text-anchor="middle">
+        <text x="180" y="466" opacity="0">» ANALIZANDO MERCADO Y GMV…<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.17;0.2;1" dur="12.5s" begin="0s" repeatCount="indefinite"/></text>
+        <text x="180" y="466" opacity="0">» DISEÑANDO PARA HARD ENAMEL…<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.17;0.2;1" dur="12.5s" begin="2.5s" repeatCount="indefinite"/></text>
+        <text x="180" y="466" opacity="0">» BUSCANDO PROVEEDORES EN ZHONGSHAN…<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.17;0.2;1" dur="12.5s" begin="5s" repeatCount="indefinite"/></text>
+        <text x="180" y="466" opacity="0">» NEGOCIANDO MOQ Y PRECIO 24/7…<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.17;0.2;1" dur="12.5s" begin="7.5s" repeatCount="indefinite"/></text>
+        <text x="180" y="466" opacity="0">» GENERANDO Y ENVIANDO RFQ…<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.17;0.2;1" dur="12.5s" begin="10s" repeatCount="indefinite"/></text>
+      </g>
+
+      <!-- ================= CONEXIONES ================= -->
+      <!-- IDEA → CORE -->
+      <path id="pA" d="M 240 285 C 340 225 445 230 525 295" fill="none" stroke="#00d4ff" stroke-width="2" stroke-dasharray="7 9" opacity="0.5">
+        <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="0.9s" repeatCount="indefinite"/>
+      </path>
+      <circle r="4.5" fill="#00d4ff" filter="url(#glowF)">
+        <animateMotion dur="3.2s" begin="0s" repeatCount="indefinite" path="M 240 285 C 340 225 445 230 525 295"/>
+      </circle>
+      <circle r="4.5" fill="#00d4ff" filter="url(#glowF)">
+        <animateMotion dur="3.2s" begin="1.1s" repeatCount="indefinite" path="M 240 285 C 340 225 445 230 525 295"/>
+      </circle>
+      <circle r="4.5" fill="#00d4ff" filter="url(#glowF)">
+        <animateMotion dur="3.2s" begin="2.2s" repeatCount="indefinite" path="M 240 285 C 340 225 445 230 525 295"/>
+      </circle>
+
+      <!-- CORE → FÁBRICA (RFQ) -->
+      <path d="M 762 288 C 855 210 945 208 1012 262" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 9" opacity="0.5">
+        <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="0.9s" repeatCount="indefinite"/>
+      </path>
+      <g filter="url(#glowF)">
+        <polygon points="0,-7 17,0 0,7 4,0" fill="#ffd77a" stroke="#f59e0b" stroke-width="1"/>
+        <animateMotion dur="4.5s" repeatCount="indefinite" rotate="auto" path="M 762 288 C 855 210 945 208 1012 262"/>
+      </g>
+      <text x="888" y="192" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.5" fill="#f59e0b">RFQ AUTOMATIZADA
+        <animate attributeName="opacity" values="0.55;1;0.55" dur="2s" repeatCount="indefinite"/>
+      </text>
+
+      <!-- FÁBRICA → CORE (OFERTAS) -->
+      <path d="M 1012 335 C 945 400 855 402 764 355" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 9" opacity="0.5">
+        <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="0.9s" repeatCount="indefinite"/>
+      </path>
+      <circle r="4.5" fill="#22c55e" filter="url(#glowF)">
+        <animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" path="M 1012 335 C 945 400 855 402 764 355"/>
+      </circle>
+      <circle r="4.5" fill="#22c55e" filter="url(#glowF)">
+        <animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M 1012 335 C 945 400 855 402 764 355"/>
+      </circle>
+      <circle r="4.5" fill="#22c55e" filter="url(#glowF)">
+        <animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" path="M 1012 335 C 945 400 855 402 764 355"/>
+      </circle>
+      <text x="888" y="430" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.5" fill="#22c55e">OFERTAS COMPARADAS</text>
+
+      <!-- ================= ORQUESTADOR ================= -->
+      <g>
+        <circle cx="640" cy="320" r="150" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="4 10" opacity="0.55"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 640 320" to="360 640 320" dur="24s" repeatCount="indefinite"/>
+      </g>
+      <g>
+        <circle cx="640" cy="320" r="112" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="2 8" opacity="0.6"/>
+        <animateTransform attributeName="transform" type="rotate" from="360 640 320" to="0 640 320" dur="16s" repeatCount="indefinite"/>
+      </g>
+      <!-- satélite en órbita -->
+      <g>
+        <circle cx="790" cy="320" r="5" fill="#00d4ff" filter="url(#glowF)"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 640 320" to="360 640 320" dur="8s" repeatCount="indefinite"/>
+      </g>
+      <!-- núcleo -->
+      <circle cx="640" cy="320" r="64" fill="url(#coreGrad)" filter="url(#glowF)">
+        <animate attributeName="r" values="62;67;62" dur="2.6s" repeatCount="indefinite"/>
+      </circle>
+      <g opacity="0.8">
+        <polygon points="640,276 678,298 678,342 640,364 602,342 602,298" fill="none" stroke="#e0f7ff" stroke-width="2"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 640 320" to="360 640 320" dur="30s" repeatCount="indefinite"/>
+      </g>
+      <text x="640" y="332" text-anchor="middle" font-size="30" font-weight="800" fill="#04263a">IA</text>
+      <text x="640" y="412" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2.5" fill="#7dd3fc">ORQUESTADOR DE AGENTES</text>
+      <text x="640" y="431" text-anchor="middle" font-size="11" fill="#64748b">orquestación dinámica · varios agentes en paralelo</text>
+
+      <!-- 7 agentes satélite -->
+      <g font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">
+        <g opacity="0.45"><circle cx="640" cy="125" r="15" fill="#0f172a" stroke="#00d4ff" stroke-width="2"/><circle cx="640" cy="125" r="5" fill="#00d4ff"/><text x="640" y="94" fill="#94a3b8">MERCADO</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="0s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="792" cy="198" r="15" fill="#0f172a" stroke="#a855f7" stroke-width="2"/><circle cx="792" cy="198" r="5" fill="#a855f7"/><text x="826" y="176" fill="#94a3b8">DISEÑO</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="1s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="830" cy="363" r="15" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/><circle cx="830" cy="363" r="5" fill="#f59e0b"/><text x="872" y="368" fill="#94a3b8">SOURCING</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="2s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="725" cy="496" r="15" fill="#0f172a" stroke="#22c55e" stroke-width="2"/><circle cx="725" cy="496" r="5" fill="#22c55e"/><text x="745" y="530" fill="#94a3b8">CUMPLIMIENTO</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="3s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="555" cy="496" r="15" fill="#0f172a" stroke="#ef4444" stroke-width="2"/><circle cx="555" cy="496" r="5" fill="#ef4444"/><text x="535" y="530" fill="#94a3b8">INVENTARIO</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="4s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="450" cy="363" r="15" fill="#0f172a" stroke="#00d4ff" stroke-width="2"/><circle cx="450" cy="363" r="5" fill="#00d4ff"/><text x="406" y="368" fill="#94a3b8">LOGÍSTICA</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="5s" repeatCount="indefinite"/></g>
+        <g opacity="0.45"><circle cx="488" cy="198" r="15" fill="#0f172a" stroke="#a855f7" stroke-width="2"/><circle cx="488" cy="198" r="5" fill="#a855f7"/><text x="452" y="176" fill="#94a3b8">MARKETING</text><animate attributeName="opacity" values="0.45;1;0.45" dur="7s" begin="6s" repeatCount="indefinite"/></g>
+      </g>
+
+      <!-- ================= PIN HARD ENAMEL ================= -->
+      <circle cx="1168" cy="128" r="44" fill="url(#pinG)" stroke="url(#goldG)" stroke-width="5"/>
+      <g clip-path="url(#pinClip)">
+        <rect x="1110" y="70" width="20" height="120" fill="#ffffff" opacity="0.16" transform="rotate(25 1168 128)">
+          <animateTransform attributeName="transform" type="translate" additive="sum" from="-95 0" to="150 0" dur="4s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+      <polyline points="1150,112 1168,104 1184,118 1160,140 1180,146" fill="none" stroke="#7dd3fc" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.85"/>
+      <g fill="#ffffff">
+        <circle cx="1150" cy="112" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle>
+        <circle cx="1168" cy="104" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+        <circle cx="1184" cy="118" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+        <circle cx="1160" cy="140" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" begin="1.2s" repeatCount="indefinite"/></circle>
+        <circle cx="1180" cy="146" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" begin="1.6s" repeatCount="indefinite"/></circle>
+      </g>
+      <text x="1168" y="196" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#f59e0b">HARD ENAMEL PIN</text>
+      <text x="1168" y="212" text-anchor="middle" font-size="10" fill="#64748b">4 diseños · 3,2 cm · oro</text>
+
+      <!-- ================= FÁBRICA / PROVEEDORES ================= -->
+      <rect x="1020" y="262" width="120" height="86" rx="4" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+      <path d="M1020 262 L1040 236 L1060 262 Z M1060 262 L1080 236 L1100 262 Z M1100 262 L1120 236 L1140 262 Z" fill="#0c2030" stroke="#22c55e" stroke-width="1.5"/>
+      <rect x="1108" y="204" width="13" height="34" fill="#0f172a" stroke="#22c55e" stroke-width="1.5"/>
+      <g fill="#94a3b8">
+        <circle cx="1114" cy="198" r="4" opacity="0">
+          <animate attributeName="cy" values="198;164" dur="3s" begin="0s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="3.5;7" dur="3s" begin="0s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0" dur="3s" begin="0s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="1114" cy="198" r="4" opacity="0">
+          <animate attributeName="cy" values="198;164" dur="3s" begin="1s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="3.5;7" dur="3s" begin="1s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0" dur="3s" begin="1s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="1114" cy="198" r="4" opacity="0">
+          <animate attributeName="cy" values="198;164" dur="3s" begin="2s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="3.5;7" dur="3s" begin="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0" dur="3s" begin="2s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g fill="#f59e0b">
+        <rect x="1034" y="278" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="0s" repeatCount="indefinite"/></rect>
+        <rect x="1062" y="278" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="0.5s" repeatCount="indefinite"/></rect>
+        <rect x="1090" y="278" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="1s" repeatCount="indefinite"/></rect>
+        <rect x="1034" y="306" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="1.5s" repeatCount="indefinite"/></rect>
+        <rect x="1062" y="306" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="2s" repeatCount="indefinite"/></rect>
+        <rect x="1090" y="306" width="16" height="12" rx="2"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.8s" begin="2.4s" repeatCount="indefinite"/></rect>
+      </g>
+      <rect x="1116" y="316" width="18" height="32" fill="#12233f"/>
+      <!-- cinta transportadora -->
+      <line x1="1000" y1="358" x2="1162" y2="358" stroke="#1e3a5f" stroke-width="3"/>
+      <g fill="#f59e0b" opacity="0.85">
+        <rect x="1000" y="346" width="13" height="11" rx="2"><animateTransform attributeName="transform" type="translate" from="-30 0" to="155 0" dur="4s" begin="0s" repeatCount="indefinite"/></rect>
+        <rect x="1000" y="346" width="13" height="11" rx="2"><animateTransform attributeName="transform" type="translate" from="-30 0" to="155 0" dur="4s" begin="1.3s" repeatCount="indefinite"/></rect>
+        <rect x="1000" y="346" width="13" height="11" rx="2"><animateTransform attributeName="transform" type="translate" from="-30 0" to="155 0" dur="4s" begin="2.6s" repeatCount="indefinite"/></rect>
+      </g>
+      <text x="1080" y="396" text-anchor="middle" font-size="15" font-weight="700" fill="#e2e8f0">PROVEEDORES VERIFICADOS</text>
+      <text x="1080" y="415" text-anchor="middle" font-size="12" fill="#94a3b8">Clúster Zhongshan · Guangdong</text>
+      <text x="1080" y="432" text-anchor="middle" font-size="11" fill="#64748b">estampado · plateado · esmaltado</text>
+
+      <!-- ================= PIPELINE 5 FASES ================= -->
+      <line x1="98" y1="592" x2="1182" y2="592" stroke="#1e3a5f" stroke-width="2"/>
+      <g>
+        <!-- caja 1 -->
+        <rect x="98" y="560" width="184" height="64" rx="10" fill="#0f172a" stroke="#1e3a5f" stroke-width="1.5"/>
+        <rect x="98" y="560" width="184" height="64" rx="10" fill="#00d4ff" fill-opacity="0.09" stroke="#00d4ff" stroke-width="2" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.001;0.04;0.16;0.2;1" dur="10s" repeatCount="indefinite"/>
+        </rect>
+        <text x="118" y="600" font-size="18" font-weight="800" fill="#00d4ff">01</text>
+        <text x="210" y="588" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">VALIDAR</text>
+        <text x="210" y="607" text-anchor="middle" font-size="10" fill="#64748b">mercado y tendencia</text>
+        <!-- caja 2 -->
+        <rect x="323" y="560" width="184" height="64" rx="10" fill="#0f172a" stroke="#1e3a5f" stroke-width="1.5"/>
+        <rect x="323" y="560" width="184" height="64" rx="10" fill="#00d4ff" fill-opacity="0.09" stroke="#00d4ff" stroke-width="2" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2;0.24;0.36;0.4;1" dur="10s" repeatCount="indefinite"/>
+        </rect>
+        <text x="343" y="600" font-size="18" font-weight="800" fill="#00d4ff">02</text>
+        <text x="435" y="588" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">DISEÑAR</text>
+        <text x="435" y="607" text-anchor="middle" font-size="10" fill="#64748b">mockups hard enamel</text>
+        <!-- caja 3 -->
+        <rect x="548" y="560" width="184" height="64" rx="10" fill="#0f172a" stroke="#1e3a5f" stroke-width="1.5"/>
+        <rect x="548" y="560" width="184" height="64" rx="10" fill="#00d4ff" fill-opacity="0.09" stroke="#00d4ff" stroke-width="2" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4;0.44;0.56;0.6;1" dur="10s" repeatCount="indefinite"/>
+        </rect>
+        <text x="568" y="600" font-size="18" font-weight="800" fill="#00d4ff">03</text>
+        <text x="660" y="588" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">SOURCING</text>
+        <text x="660" y="607" text-anchor="middle" font-size="10" fill="#64748b">Zhongshan · MOQ</text>
+        <!-- caja 4 -->
+        <rect x="773" y="560" width="184" height="64" rx="10" fill="#0f172a" stroke="#1e3a5f" stroke-width="1.5"/>
+        <rect x="773" y="560" width="184" height="64" rx="10" fill="#00d4ff" fill-opacity="0.09" stroke="#00d4ff" stroke-width="2" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6;0.64;0.76;0.8;1" dur="10s" repeatCount="indefinite"/>
+        </rect>
+        <text x="793" y="600" font-size="18" font-weight="800" fill="#00d4ff">04</text>
+        <text x="885" y="588" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">NORMATIVA</text>
+        <text x="885" y="607" text-anchor="middle" font-size="10" fill="#64748b">REACH y aduanas</text>
+        <!-- caja 5 -->
+        <rect x="998" y="560" width="184" height="64" rx="10" fill="#0f172a" stroke="#1e3a5f" stroke-width="1.5"/>
+        <rect x="998" y="560" width="184" height="64" rx="10" fill="#00d4ff" fill-opacity="0.09" stroke="#00d4ff" stroke-width="2" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8;0.84;0.96;0.999;1" dur="10s" repeatCount="indefinite"/>
+        </rect>
+        <text x="1018" y="600" font-size="18" font-weight="800" fill="#00d4ff">05</text>
+        <text x="1110" y="588" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">RFQ</text>
+        <text x="1110" y="607" text-anchor="middle" font-size="10" fill="#64748b">envío por Gmail</text>
+      </g>
+      <!-- paquete recorriendo el pipeline -->
+      <circle r="4.5" fill="#00d4ff" filter="url(#glowF)">
+        <animateMotion dur="10s" repeatCount="indefinite" path="M 98 592 L 1182 592"/>
+      </circle>
+
+      <text x="640" y="686" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="4" fill="#475569">DE LA IDEA A LA ORDEN DE PRODUCCIÓN GLOBAL EN MINUTOS</text>
+    </g>
+    <rect x="1.5" y="1.5" width="1277" height="717" rx="18" fill="none" stroke="#1e3a5f" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<div id="progressBar" role="progressbar" aria-label="Progreso de lectura"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar" aria-label="Navegación principal">
+  <div class="nav-inner">
+    <div class="brand"><span class="bolt">⚡</span><span>ACCIO<em>WORK</em></span><small>TUTORIAL</small></div>
+    <div class="nav-scroll" id="navScroll">
+      <button class="nav-btn on" data-nav="home">🏠 INICIO</button>
+      <button class="nav-btn" data-nav="porque">🧠 ¿POR QUÉ ACCIO?</button>
+      <button class="nav-btn" data-nav="config">⚙️ CONFIGURACIÓN</button>
+      <button class="nav-btn" data-nav="fase1">📊 FASE 1 · VALIDACIÓN</button>
+      <button class="nav-btn" data-nav="fase2">🎨 FASE 2 · DISEÑO</button>
+      <button class="nav-btn" data-nav="fase3">🏭 FASE 3 · SOURCING</button>
+      <button class="nav-btn" data-nav="fase4">⚖️ FASE 4 · NORMATIVA</button>
+      <button class="nav-btn" data-nav="fase5">📨 FASE 5 · RFQ</button>
+      <button class="nav-btn" data-nav="glosario">📖 GLOSARIO</button>
+      <button class="nav-btn" data-nav="practicas">🛡️ BUENAS PRÁCTICAS</button>
+      <button class="nav-btn credits-btn" data-nav="creditos">👤 CRÉDITOS</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ==================== HOME ==================== -->
+<section class="page active" id="home" aria-label="Inicio">
+  <div class="cover">
+    <svg class="cover-svg" viewBox="0 0 1280 720" role="img" aria-label="Animación del flujo de Accio Work: la idea entra en el orquestador de agentes IA, que busca proveedores en Zhongshan, envía la RFQ y recibe ofertas">
+      <use href="#cover-art"></use>
+    </svg>
+  </div>
+
+  <div class="home-head">
+    <div class="badge">🤖 Agente de IA Empresarial · Alibaba International</div>
+    <h1 class="hero">El Tutorial Definitivo sobre <span class="grad">Accio Work</span></h1>
+    <p class="hero-sub">De la Idea a la Orden de Producción Global en Minutos</p>
+    <p class="hero-desc">
+      No es un chatbot que te sugiere qué hacer: es un <strong>taskforce de agentes de IA</strong> que ejecuta el trabajo real —investiga mercado, diseña producto, negocia con proveedores, genera RFQs y las envía— apoyándose en una base de datos que conecta con <strong>más de 100 millones de productos</strong> y decenas de millones de proveedores del ecosistema Alibaba.
+    </p>
+    <blockquote class="quote">Si no puedes explicarlo de forma sencilla, es que no lo entiendes lo suficientemente bien.</blockquote>
+    <div class="cta-row">
+      <button class="btn" data-nav="porque">🚀 Comenzar el tutorial</button>
+      <button class="btn ghost" data-nav="fase1">📌 Ir directo al flujo práctico</button>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><b>+100 M</b><span>productos conectados del ecosistema Alibaba</span></div>
+    <div class="metric mg"><b>7</b><span>agentes especializados orquestados dinámicamente</span></div>
+    <div class="metric ma"><b>5</b><span>fases: de la idea a la RFQ enviada</span></div>
+    <div class="metric mp"><b>+50</b><span>plugins conectables (Gmail, Shopify, WhatsApp…)</span></div>
+    <div class="metric"><b>100+</b><span>mercados con documentación automatizada</span></div>
+    <div class="metric mg"><b>20+</b><span>años de datos comerciales reales (GMV)</span></div>
+  </div>
+
+  <div class="callout info">
+    <div class="co-head">ℹ️ NOTA DE TRANSPARENCIA DEL AUTOR</div>
+    <p>Este tutorial se ha elaborado a partir de la documentación pública y oficial de Accio Work (<strong>accio.works</strong>, <strong>accio.com/work</strong> y material de prensa de Alibaba International), verificada mediante búsqueda web en el momento de la redacción.</p>
+    <p>El flujo práctico con pines esmaltados que utilizamos como hilo conductor es un <strong>caso de estudio ilustrativo</strong>, construido con datos reales del propio catálogo de proveedores de Accio (clúster industrial de Zhongshan, Guangdong, el hub real de fabricación de pines esmaltados), pero no reproduce un archivo propietario específico. Trátalo como una <strong>plantilla de flujo de trabajo fiel a las capacidades reales de la herramienta</strong>, no como una transcripción literal.</p>
+  </div>
+
+  <div class="dt-row">
+    <div class="chip">📅 Fecha: <b>23/08/2026</b></div>
+    <div class="chip">🕑 Hora: <b>14:15:33</b></div>
+    <div class="chip">👨‍💻 Créditos: <b>Rubén Sbarsky</b></div>
+  </div>
+</section>
+
+<!-- ==================== POR QUÉ ==================== -->
+<section class="page" id="porque" aria-label="Por qué Accio Work">
+  <header class="sec-head">
+    <div class="sec-icon">🧠</div>
+    <div>
+      <div class="kicker">Sección 01 · El gancho y la diferencia técnica</div>
+      <h2>La barrera de la manufactura acaba de desaparecer</h2>
+      <p class="sec-sub">¿Por qué Accio Work no es “un ChatGPT más”? La respuesta tiene cuatro capas técnicas concretas.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <h3>⛓️ El filtro que separaba a los emprendedores del resto</h3>
+    <p>Durante décadas, la distancia entre <strong>“tengo una idea de producto”</strong> y <strong>“tengo una orden de producción confirmada con un fabricante verificado”</strong> ha sido el filtro que separaba a los emprendedores con contactos y capital de todos los demás.</p>
+    <p>Encontrar un proveedor fiable, entender el <strong>MOQ (Minimum Order Quantity)</strong>, negociar precios, verificar normativa de importación y redactar una <strong>RFQ (Request for Quotation)</strong> técnicamente correcta podía llevar <strong>semanas de trabajo manual</strong>, decenas de correos y, con frecuencia, errores costosos.</p>
+    <p><strong>Accio Work</strong>, el agente de IA empresarial de Alibaba International, está diseñado para <strong>colapsar ese proceso completo en una sola sesión de trabajo</strong>. No es un chatbot que te sugiere qué hacer: es un <strong>taskforce de agentes de IA que ejecuta el trabajo real</strong> —investiga mercado, diseña producto, negocia con proveedores, genera RFQs y las envía— apoyándose en una base de datos que conecta con <strong>más de 100 millones de productos</strong> y decenas de millones de proveedores del ecosistema Alibaba (Alibaba.com, 1688, Taobao).</p>
+    <div class="callout ok">
+      <div class="co-head">✅ AL FINAL DE ESTA GUÍA SABRÁS</div>
+      <p>Instalar Accio Work, configurar sus plugins, y ejecutar un flujo completo —desde la validación de una idea hasta el envío automatizado de una solicitud de cotización a un fabricante real— usando como hilo conductor un caso práctico: <strong>el lanzamiento de una línea de pines esmaltados (enamel pins)</strong>.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:22px 0 12px;font-size:18px;color:#7dd3fc">🔍 Las 4 capas técnicas — pulsa cada una para desplegarla</h3>
+
+  <div class="acc open">
+    <button class="acc-head" aria-expanded="true"><span class="acc-num">1.1</span> Aplicación de escritorio “local-first”, no un chat en la nube <span class="chev">▼</span></button>
+    <div class="acc-body"><div class="acc-inner">
+      <p>A diferencia de agentes <strong>cloud-first</strong> (que ejecutan tareas en un sandbox remoto propiedad del proveedor), Accio Work se instala como <strong>aplicación nativa de escritorio</strong> (macOS/Windows, con versión web ligera complementaria).</p>
+      <p>El agente <strong>vive en tu máquina</strong>: puede leer archivos locales, controlar un navegador que tú autorizas y ejecutar comandos, en lugar de operar “a distancia” sobre una copia de tus datos.</p>
+    </div></div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" aria-expanded="false"><span class="acc-num">1.2</span> Privacidad y soberanía de los archivos <span class="chev">▼</span></button>
+    <div class="acc-body"><div class="acc-inner">
+      <p>Esto no es un matiz cosmético. Al ejecutarse localmente:</p>
+      <ul>
+        <li>Tus <strong>contratos con proveedores, registros financieros y documentación aduanera</strong> permanecen en tu equipo, en lugar de subirse por defecto a servidores de terceros.</li>
+        <li>Accio Work ofrece explícitamente la opción de <strong>operar sin almacenar datos en servidores externos</strong>, lo que facilita el cumplimiento de normativas de protección de datos regionales (relevante si vendes en la UE).</li>
+        <li>Las <strong>acciones de alto riesgo</strong> —mover dinero, procesar pagos, acceder a archivos privados— requieren <strong>autorización explícita del usuario</strong> antes de ejecutarse. No hay “clic y ya está” para lo que realmente importa.</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" aria-expanded="false"><span class="acc-num">1.3</span> “Grounding” B2B real, no conocimiento genérico <span class="chev">▼</span></button>
+    <div class="acc-body"><div class="acc-inner">
+      <p>Un LLM genérico responde con patrones aprendidos de texto de internet, que en temas de sourcing suelen ser vagos o directamente inventados.</p>
+      <div class="callout err">
+        <div class="co-head">⛔ EL RIESGO DEL LLM GENÉRICO</div>
+        <p><strong>Alucinaciones</strong> de precios, MOQs o certificaciones que <strong>no existen</strong>.</p>
+      </div>
+      <p>Accio Work, en cambio, se apoya en:</p>
+      <ul>
+        <li><strong>Datos de transacciones reales</strong> del ecosistema Alibaba (GMV, tendencias de venta, historial de pedidos).</li>
+        <li>Más de <strong>20 años de datos comerciales</strong> y señales de tendencia de plataformas como Amazon, Walmart y TikTok Shop.</li>
+        <li>Una base de <strong>proveedores verificados</strong> con historial de cumplimiento, certificaciones y capacidad de producción real.</li>
+      </ul>
+      <p>Esto <strong>reduce drásticamente el riesgo</strong> de que la IA te recomiende un proveedor, un precio o un plazo que simplemente no existen.</p>
+    </div></div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" aria-expanded="false"><span class="acc-num">1.4</span> Ejecuta acciones, no solo las describe <span class="chev">▼</span></button>
+    <div class="acc-body"><div class="acc-inner">
+      <p>Esta es la diferencia que <strong>más dinero y tiempo te ahorra</strong>. Accio Work despliega agentes especializados (<span class="tag cy">analista de mercado</span><span class="tag pu">diseñador de producto</span><span class="tag am">agente de sourcing</span><span class="tag gr">agente de cumplimiento normativo</span><span class="tag rd">agente de inventario</span><span class="tag cy">agente de logística</span><span class="tag pu">agente de marketing</span>) que colaboran mediante <strong>orquestación dinámica</strong>: para una tarea compleja, varios agentes se activan en paralelo y comparten contexto.</p>
+      <div class="callout ok">
+        <div class="co-head">✅ EN LA PRÁCTICA</div>
+        <p>El agente de sourcing <strong>no te dice “deberías contactar con este proveedor”</strong>. <strong>Redacta la RFQ, la envía</strong> por el sistema de mensajería de Alibaba.com o por tu Gmail conectado, <strong>hace seguimiento</strong> si el proveedor no responde, y <strong>negocia precio, plazos de muestra, MOQ y condiciones de envío</strong> dentro de los parámetros que tú define, <strong>24/7</strong>, salvando el problema clásico de la diferencia horaria con China.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <h3 style="margin:26px 0 12px;font-size:18px;color:#7dd3fc">📋 Comparativa directa</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Aspecto</th><th>Chatbot genérico (ChatGPT y similares)</th><th>Accio Work</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Entorno de ejecución</strong></td><td>Chat en la nube, sin acceso a tu sistema</td><td>App de escritorio local-first, con acceso a archivos, navegador y terminal</td></tr>
+        <tr><td><strong>Fuente de datos de sourcing</strong></td><td>Conocimiento general de internet, con fecha de corte</td><td>Transacciones reales de Alibaba.com, 1688 y Taobao, actualizadas en tiempo real</td></tr>
+        <tr><td><strong>Acción sobre proveedores</strong></td><td>Te sugiere qué escribir</td><td>Redacta, envía y negocia la RFQ de forma autónoma</td></tr>
+        <tr><td><strong>Cumplimiento normativo</strong></td><td>Explica conceptos en general</td><td>Automatiza IVA, aduanas y documentación en 100+ mercados</td></tr>
+        <tr><td><strong>Ejecución de tareas de alto riesgo</strong></td><td>No aplica</td><td>Sandbox con permisos granulares y aprobación explícita del usuario</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== CONFIGURACIÓN ==================== -->
+<section class="page" id="config" aria-label="Configuración del entorno">
+  <header class="sec-head">
+    <div class="sec-icon">⚙️</div>
+    <div>
+      <div class="kicker">Sección 02 · Entorno de trabajo</div>
+      <h2>Configuración del entorno</h2>
+      <p class="sec-sub">Instalación, la interfaz de agentes, gestión de créditos y conexión de plugins.</p>
+    </div>
+  </header>
+
+  <div class="tabbar" role="tablist">
+    <button class="tabbtn on" data-group="cfg" data-panel="cfg-inst">💾 2.1 Instalación</button>
+    <button class="tabbtn" data-group="cfg" data-panel="cfg-ui">🖥️ 2.2 La interfaz</button>
+    <button class="tabbtn" data-group="cfg" data-panel="cfg-cred">🪙 2.3 Créditos</button>
+    <button class="tabbtn" data-group="cfg" data-panel="cfg-plug">🔌 2.4 Plugins</button>
+  </div>
+
+  <div class="tabpanel on" id="cfg-inst">
+    <div class="card">
+      <h3>💾 Instalación en 3 pasos</h3>
+      <div class="flow">
+        <div class="flow-step"><b>PASO 1</b><span>Accede a la web oficial (<strong>accio.works</strong> o <strong>accio.com/work</strong>) y descarga el cliente de escritorio para tu sistema operativo (<strong>macOS o Windows</strong>). También existe una <strong>versión web</strong> para tareas ligeras que no requieren acceso a archivos locales.</span></div>
+        <div class="flow-step"><b>PASO 2</b><span>Crea tu cuenta y completa el proceso de <strong>onboarding</strong>. Muchos planes incluyen una ventana de bienvenida de varios días con <strong>créditos adicionales</strong> y acceso a modelos de mayor calidad para que pruebes el flujo completo antes de decidir tu plan.</span></div>
+        <div class="flow-step"><b>PASO 3</b><span><strong>Verifica tu identidad de negocio</strong> si vas a operar acciones de alto riesgo (pagos, RFQs vinculantes): el sistema de permisos granulares lo pedirá quirúrgicamente, no de golpe.</span></div>
+      </div>
+      <div class="callout info">
+        <div class="co-head">🔗 ENLACES OFICIALES (conservados del documento)</div>
+        <p><a href="https://accio.works" target="_blank" rel="noopener">accio.works</a> · <a href="https://accio.com/work" target="_blank" rel="noopener">accio.com/work</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="cfg-ui">
+    <div class="card">
+      <h3>🖥️ La interfaz: piensa en “equipo”, no en “chat”</h3>
+      <p>La pantalla principal <strong>no es una ventana de chat lineal</strong>, sino un <strong>espacio de trabajo de agentes</strong>. Desde ahí puedes:</p>
+      <ul class="clean">
+        <li><strong>Definir un objetivo de negocio en lenguaje natural</strong> (ej. “quiero lanzar una línea de pines esmaltados para el mercado europeo”).</li>
+        <li>Ver cómo el <strong>motor de orquestación dinámica</strong> ensambla el equipo de agentes necesario (analista de mercado + diseñador + agente de sourcing, por ejemplo).</li>
+        <li><strong>Revisar y aprobar las acciones de alto riesgo</strong> antes de que se ejecuten.</li>
+        <li>Guardar flujos como <strong>“skills” reutilizables</strong>: si repites este proceso para otro producto, puedes encapsular el flujo entero y volver a lanzarlo con un clic.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="cfg-cred">
+    <div class="card">
+      <h3>🪙 Gestión de créditos</h3>
+      <p>Accio Work opera con un sistema de <strong>créditos por acción de agente</strong> (una búsqueda de proveedores, una comprobación de cumplimiento normativo, un envío de RFQ, etc. consumen créditos). Puntos clave:</p>
+      <ul class="clean">
+        <li>El <strong>plan gratuito</strong> ofrece una asignación diaria base de créditos “Auto”, suficiente para explorar el producto y validar ideas puntuales.</li>
+        <li>Los <strong>planes de pago</strong> (habitualmente escalonados, con nombres tipo Basic/Pro/Elite o Basic/Pro/Ultra según el mercado) desbloquean cuotas más altas, acceso prioritario a modelos de mayor calidad y automatizaciones programadas.</li>
+        <li>Las <strong>tareas complejas</strong> (una negociación multironda con varios proveedores en paralelo) consumen más créditos que una consulta simple. Antes de lanzar un flujo largo, es buena práctica revisar el consumo estimado en el propio panel de la app, ya que los precios y costes por crédito pueden cambiar.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="co-head">💡 CONSEJO PRÁCTICO</div>
+        <p>Empieza cualquier proyecto nuevo en el <strong>plan gratuito</strong> para validar la idea (Fase 1 y 2 de este tutorial) y <strong>sube de plan solo cuando entres en la fase de sourcing y negociación real</strong>, que es donde el consumo de créditos se dispara.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="cfg-plug">
+    <div class="card">
+      <h3>🔌 Conexión de plugins: Gmail, WhatsApp, Shopify y más</h3>
+      <p>Accio Work se conecta mediante <strong>OAuth o API key</strong> a <strong>más de 50 servicios de terceros</strong>, configurables en un clic desde el panel de conectores de la app:</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Categoría</th><th>Plugins/conectores típicos</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Correo y comunicación con proveedores</strong></td><td>Gmail, Outlook</td></tr>
+            <tr><td><strong>Mensajería y gestión remota del equipo de agentes</strong></td><td>WhatsApp, Telegram, Slack, DingTalk, Lark, WeChat, Discord</td></tr>
+            <tr><td><strong>E-commerce y tienda online</strong></td><td>Shopify, Amazon Seller Central, WooCommerce</td></tr>
+            <tr><td><strong>Productividad y datos</strong></td><td>Notion, Google Drive, hojas de cálculo</td></tr>
+            <tr><td><strong>Navegador</strong></td><td>Extensión de Chrome o control vía CDP, para interactuar con webs que requieren login (portales aduaneros, dashboards de transitarios)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info" style="margin-top:16px">
+        <div class="co-head">📌 PARA EL FLUJO DE ESTA GUÍA NECESITARÁS COMO MÍNIMO</div>
+        <p>📧 <strong>Gmail conectado y autorizado</strong> (para el envío automatizado de la RFQ en la Fase 5).</p>
+        <p>🛒 <strong>Shopify conectado</strong> si tu objetivo final es publicar el producto en tu tienda en cuanto tengas precio y plazos confirmados.</p>
+        <p>📱 Opcionalmente, <strong>WhatsApp o Telegram conectados</strong> si quieres poder aprobar acciones de alto riesgo (como confirmar un pedido) desde el móvil mientras estás fuera del ordenador.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FASE 1 ==================== -->
+<section class="page" id="fase1" aria-label="Fase 1: Validación de la idea">
+  <header class="sec-head">
+    <div class="sec-icon">📊</div>
+    <div>
+      <div class="kicker">Sección 03 · Flujo de trabajo · Fase 1 de 5</div>
+      <h2>Fase 1 — Validación de la idea</h2>
+      <p class="sec-sub">El agente analista de mercado trabaja sobre datos reales de transacciones, no sobre búsquedas genéricas.</p>
+    </div>
+  </header>
+
+  <div class="case-banner">📌 <span><strong>Flujo completo:</strong> del pin de esmalte a la orden de producción. Caso realista: lanzar una <strong>colección cápsula de pines de esmalte duro (hard enamel)</strong> para vender en tu tienda Shopify.</span></div>
+
+  <nav class="stepper" aria-label="Fases del flujo">
+    <button class="stp on" data-nav="fase1"><b>1</b> Validación</button>
+    <button class="stp" data-nav="fase2"><b>2</b> Diseño</button>
+    <button class="stp" data-nav="fase3"><b>3</b> Sourcing</button>
+    <button class="stp" data-nav="fase4"><b>4</b> Normativa</button>
+    <button class="stp" data-nav="fase5"><b>5</b> RFQ</button>
+  </nav>
+
+  <div class="card">
+    <p><strong>Antes de diseñar nada, necesitas saber si el mercado quiere lo que vas a producir.</strong> Aquí es donde entra el <strong>agente analista de mercado</strong>, que trabaja sobre <strong>datos reales de transacciones</strong> (no sobre búsquedas genéricas en Google).</p>
+
+    <div class="callout ok">
+      <div class="co-head">💬 EJEMPLO · PROMPT PARA EL AGENTE DE MERCADO</div>
+      <div class="prompt-box">
+        <button class="copy-btn" type="button">📋 Copiar</button>
+<pre class="prompt">Objetivo: quiero validar si los pines de esmalte (enamel pins) son un
+producto viable para lanzar en Europa este trimestre.
+Analiza:
+1. Volumen de búsqueda y tendencia de venta de "enamel pins" y
+   "hard enamel pins" en los últimos 6 meses (Alibaba, Amazon, TikTok Shop).
+2. Los 3 nichos temáticos con mayor crecimiento dentro de esta categoría
+   (ej. anime, música, activismo, marca personal).
+3. Rango de precio de venta al público habitual y margen bruto típico
+   frente al coste de fabricación por unidad.
+4. Nivel de saturación de la competencia en marketplaces europeos.
+Entrega un resumen ejecutivo con recomendación de "ir / no ir" y,
+si la recomendación es positiva, sugiere 2 conceptos de producto
+concretos.</pre>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="co-head">📈 RESULTADO DEL AGENTE</div>
+      <p>El agente de mercado devuelve, <strong>apoyado en datos reales de GMV y tendencias</strong> (no en una estimación genérica), un <strong>veredicto accionable</strong>: por ejemplo, que el nicho de <strong>“pines de esmalte duro con temática de fandom/anime”</strong> muestra <strong>crecimiento sostenido y baja saturación</strong> en el segmento premium europeo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FASE 2 ==================== -->
+<section class="page" id="fase2" aria-label="Fase 2: Ingeniería de producto y mockups">
+  <header class="sec-head">
+    <div class="sec-icon">🎨</div>
+    <div>
+      <div class="kicker">Sección 03 · Flujo de trabajo · Fase 2 de 5</div>
+      <h2>Fase 2 — Ingeniería de producto y mockups</h2>
+      <p class="sec-sub">La IA no diseña “para pantalla”: diseña para molde.</p>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Fases del flujo">
+    <button class="stp" data-nav="fase1"><b>1</b> Validación</button>
+    <button class="stp on" data-nav="fase2"><b>2</b> Diseño</button>
+    <button class="stp" data-nav="fase3"><b>3</b> Sourcing</button>
+    <button class="stp" data-nav="fase4"><b>4</b> Normativa</button>
+    <button class="stp" data-nav="fase5"><b>5</b> RFQ</button>
+  </nav>
+
+  <div class="card">
+    <p>Con la idea validada, entra en juego el <strong>agente diseñador de producto</strong>. Su tarea no es solo generar una imagen bonita: tiene que <strong>traducir una estética a un proceso industrial concreto</strong>.</p>
+
+    <div class="callout ok">
+      <div class="co-head">💬 EJEMPLO · PROMPT PARA EL AGENTE DISEÑADOR</div>
+      <div class="prompt-box">
+        <button class="copy-btn" type="button">📋 Copiar</button>
+<pre class="prompt">Diseña 4 conceptos de pin de esmalte duro (hard enamel, no soft enamel)
+sobre el concepto "constelaciones minimalistas", tamaño 3,2 cm,
+con acabado en oro pulido y máximo 5 colores de esmalte por diseño.
+Para cada concepto, indica:
+- Si el diseño es viable en hard enamel (líneas de metal mínimas de
+  0,4 mm entre colores) o si requeriría simplificación.
+- Tipo de cierre recomendado (mariposa, clutch de goma, imán) según
+  el peso estimado de la pieza.
+- Un mockup visual en fondo neutro, listo para enviar a fábrica.</pre>
+      </div>
+    </div>
+
+    <h3 style="margin-top:18px">🔬 La parte técnicamente más interesante</h3>
+    <p>La IA no diseña “para pantalla”, <strong>diseña para molde</strong>. El <strong>hard enamel</strong> exige que el esmalte rellene el <strong>100% del hueco grabado en el metal</strong> y que la superficie se pula hasta quedar <strong>totalmente lisa</strong> —a diferencia del soft enamel, donde el relieve del diseño queda visible—. Eso impone restricciones reales:</p>
+    <ul class="clean amber">
+      <li><strong>Líneas demasiado finas entre colores se rompen</strong> en el proceso de pulido.</li>
+      <li>Ciertos <strong>degradados simplemente no son reproducibles</strong> en esmalte duro.</li>
+      <li>Líneas de metal <strong>mínimas de 0,4 mm</strong> entre colores.</li>
+    </ul>
+    <p>El agente diseñador aplica estas restricciones <strong>antes de pasar el diseño a fábrica</strong>, evitando el clásico “rebote” de 2-3 semanas cuando el proveedor devuelve un diseño rechazado por inviable.</p>
+
+    <div class="vs-grid">
+      <div class="vs-card vs-a">
+        <h4>✨ HARD ENAMEL</h4>
+        <ul>
+          <li>El esmalte rellena el hueco grabado al <strong>100%</strong>.</li>
+          <li>La superficie se pule hasta quedar <strong>totalmente lisa</strong>.</li>
+          <li>Impone restricciones de diseño (líneas mínimas, sin degradados).</li>
+        </ul>
+      </div>
+      <div class="vs-card vs-b">
+        <h4>🎭 SOFT ENAMEL</h4>
+        <ul>
+          <li>El <strong>relieve del diseño queda visible</strong>.</li>
+          <li>El esmalte no se pule a ras del metal.</li>
+          <li>Se percibe la textura al tacto.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FASE 3 ==================== -->
+<section class="page" id="fase3" aria-label="Fase 3: Sourcing y proveedores">
+  <header class="sec-head">
+    <div class="sec-icon">🏭</div>
+    <div>
+      <div class="kicker">Sección 03 · Flujo de trabajo · Fase 3 de 5</div>
+      <h2>Fase 3 — Sourcing y proveedores</h2>
+      <p class="sec-sub">Búsqueda en la base de proveedores verificados: el clúster mundial de referencia está en Zhongshan.</p>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Fases del flujo">
+    <button class="stp" data-nav="fase1"><b>1</b> Validación</button>
+    <button class="stp" data-nav="fase2"><b>2</b> Diseño</button>
+    <button class="stp on" data-nav="fase3"><b>3</b> Sourcing</button>
+    <button class="stp" data-nav="fase4"><b>4</b> Normativa</button>
+    <button class="stp" data-nav="fase5"><b>5</b> RFQ</button>
+  </nav>
+
+  <div class="card">
+    <p>Con el mockup aprobado, el <strong>agente de sourcing</strong> entra en acción, buscando en la base de <strong>proveedores verificados</strong>. El <strong>clúster industrial de referencia mundial para pines esmaltados está en Zhongshan</strong> (provincia de Guangdong), con una red densa de fábricas de metal-crafts con capacidades <strong>verticalmente integradas</strong> (estampado, plateado, esmaltado).</p>
+
+    <div class="callout ok">
+      <div class="co-head">💬 EJEMPLO · PROMPT PARA EL AGENTE DE SOURCING</div>
+      <div class="prompt-box">
+        <button class="copy-btn" type="button">📋 Copiar</button>
+<pre class="prompt">Busca 5 proveedores verificados de pines de esmalte duro en el clúster
+de Zhongshan, Guangdong, que cumplan:
+- MOQ igual o inferior a 100 unidades para pedido de prueba.
+- Certificación de cumplimiento (ISO o equivalente).
+- Capacidad de plateado en oro.
+Para cada proveedor, compárame:
+1. Coste fijo (molde/troquel, normalmente pago único).
+2. Coste variable por unidad a 100, 500 y 1.000 piezas.
+3. Plazo de producción y coste estimado de envío a la UE
+   (aéreo vs. marítimo).</pre>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="co-head">🏭 RESULTADO DEL AGENTE</div>
+      <p>El agente devuelve una <strong>tabla comparativa real</strong>, con proveedores como los que aparecen listados en el propio catálogo de Accio para esta categoría (ej. fábricas de metal-crafts de Zhongshan especializadas en pines con MOQ bajo, del tipo <strong>Zhongshan Wantai Crafts Gifts Co., Ltd.</strong> o <strong>Zhongshan Toproadpins Craft Co., Ltd.</strong>, ambas presentes en el propio directorio de proveedores de Accio para esta categoría de producto).</p>
+    </div>
+
+    <h3 style="margin-top:18px">🔑 Puntos clave que el agente destaca automáticamente</h3>
+    <div class="grid g3">
+      <div class="card" style="margin:0">
+        <h3 style="font-size:15px">⚖️ Coste fijo vs. variable</h3>
+        <p style="font-size:13.5px">El <strong>troquel/molde</strong> (coste fijo, se paga una vez) puede representar el <strong>30-50% del coste total</strong> en un pedido de 100 unidades, pero se diluye a <strong>menos del 5%</strong> en un pedido de 1.000. Esto cambia radicalmente tu <strong>punto de equilibrio</strong> según el volumen.</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h3 style="font-size:15px">📦 MOQ (Minimum Order Quantity)</h3>
+        <p style="font-size:13.5px">Muchos proveedores de este clúster aceptan <strong>MOQs de 50-100 unidades</strong> para pedidos de prueba con recargo, frente a los <strong>500-1.000 estándar</strong> en producción a escala.</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h3 style="font-size:15px">✈️ Envío</h3>
+        <p style="font-size:13.5px">Para un pedido <strong>pequeño y ligero como pines</strong>, el envío <strong>aéreo suele ser competitivo</strong> frente al marítimo, incluso siendo más caro por kg, porque el volumen total es bajo.</p>
+      </div>
+    </div>
+
+    <div class="calc">
+      <h4>🧮 Simulador ilustrativo: la dilución del troquel</h4>
+      <p class="calc-sub">Explora el concepto del documento: cómo el coste fijo del molde se diluye al crecer el volumen del pedido.</p>
+      <div class="calc-row">
+        <div class="calc-field">
+          <label for="calcMolde">Coste del molde/troquel (€)</label>
+          <input type="number" id="calcMolde" value="120" min="1" step="10">
+        </div>
+        <div class="calc-field">
+          <label for="calcUnidades">Unidades del pedido</label>
+          <input type="number" id="calcUnidades" value="100" min="1" step="10">
+          <div class="presets">
+            <button class="preset" type="button" data-u="100">100 uds</button>
+            <button class="preset" type="button" data-u="500">500 uds</button>
+            <button class="preset" type="button" data-u="1000">1.000 uds</button>
+          </div>
+        </div>
+      </div>
+      <div class="calc-out">
+        <div>Coste de molde repercutido por unidad: <span class="big" id="calcUnidad">1,20 €</span></div>
+        <div class="ref" id="calcRef">📌 Según el tutorial: en ~100 unidades el troquel puede suponer el 30–50 % del coste total del pedido.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FASE 4 ==================== -->
+<section class="page" id="fase4" aria-label="Fase 4: Normativa y aduanas">
+  <header class="sec-head">
+    <div class="sec-icon">⚖️</div>
+    <div>
+      <div class="kicker">Sección 03 · Flujo de trabajo · Fase 4 de 5</div>
+      <h2>Fase 4 — Normativa y aduanas</h2>
+      <p class="sec-sub">La fase donde más emprendedores primerizos cometen errores caros.</p>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Fases del flujo">
+    <button class="stp" data-nav="fase1"><b>1</b> Validación</button>
+    <button class="stp" data-nav="fase2"><b>2</b> Diseño</button>
+    <button class="stp" data-nav="fase3"><b>3</b> Sourcing</button>
+    <button class="stp on" data-nav="fase4"><b>4</b> Normativa</button>
+    <button class="stp" data-nav="fase5"><b>5</b> RFQ</button>
+  </nav>
+
+  <div class="card">
+    <div class="callout err">
+      <div class="co-head">⛔ ZONA DE ERRORES CAROS</div>
+      <p>Esta es la fase donde <strong>más emprendedores primerizos cometen errores caros</strong>, y donde el <strong>agente de cumplimiento normativo</strong> aporta más valor porque <strong>automatiza la documentación en más de 100 mercados</strong>.</p>
+    </div>
+
+    <h3 style="margin-top:16px">💶 Aranceles e IVA</h3>
+    <p>Al importar a la UE, pagarás <strong>aranceles</strong> (variables según la partida arancelaria del producto —los pines metálicos suelen clasificarse dentro de bisutería/artículos de metal—) más el <strong>IVA de importación</strong> del país de entrada.</p>
+    <p>El agente de cumplimiento puede <strong>generar la documentación de despacho aduanero</strong> y, en mercados donde aplique, gestionar la <strong>solicitud de devolución de impuestos (tax refund)</strong>.</p>
+
+    <h3 style="margin-top:20px">🧪 REACH vs. Marcado CE — la distinción que hay que entender bien</h3>
+    <p>Es habitual confundir estos dos marcos, y <strong>son cosas distintas</strong>:</p>
+
+    <div class="vs-grid">
+      <div class="vs-card vs-b amber">
+        <h4>🏷️ MARCADO CE</h4>
+        <p>Es una <strong>declaración de conformidad</strong> que el fabricante/importador coloca en el producto para indicar que cumple con la <strong>legislación de seguridad de la UE</strong> aplicable a esa categoría de producto (por ejemplo, requisitos mecánicos si el pin se considera potencialmente un artículo de riesgo para niños pequeños).</p>
+        <p style="margin-top:8px"><strong>No todos los productos requieren marcado CE</strong>; depende de la categoría regulatoria en la que caiga tu artículo.</p>
+      </div>
+      <div class="vs-card vs-b green">
+        <h4>🧪 REACH</h4>
+        <p><strong>(Registration, Evaluation, Authorisation and Restriction of Chemicals)</strong>: es un reglamento europeo sobre <strong>sustancias químicas</strong>. Para un pin esmaltado es especialmente relevante porque regula <strong>límites de metales pesados (plomo, cadmio, níquel)</strong> en el recubrimiento metálico y en los pigmentos del esmalte.</p>
+        <p style="margin-top:8px">El <strong>níquel es un punto crítico</strong>: la UE limita estrictamente la tasa de liberación de níquel en artículos de contacto prolongado con la piel.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="co-head">📌 EN LA PRÁCTICA</div>
+      <p>Para un pin de esmalte destinado al mercado europeo, <strong>REACH suele ser el requisito no negociable</strong> (control de metales pesados), mientras que el <strong>marcado CE dependerá de si el producto se clasifica como un artículo de uso general</strong> o entra en una categoría regulada específica (por ejemplo, si se comercializa como juguete o accesorio infantil, donde las exigencias suben considerablemente).</p>
+    </div>
+
+    <div class="callout ok">
+      <div class="co-head">💬 EJEMPLO · PROMPT PARA EL AGENTE DE CUMPLIMIENTO</div>
+      <div class="prompt-box">
+        <button class="copy-btn" type="button">📋 Copiar</button>
+<pre class="prompt">Genera un checklist de cumplimiento normativo para importar a la
+Unión Europea (destino: Alemania) un lote de 500 pines de esmalte
+duro con base de zinc y plateado en oro, vendidos como accesorio
+de moda para adultos (no como juguete).
+Incluye:
+1. Partida arancelaria estimada y arancel aplicable.
+2. Requisitos REACH relevantes (límites de níquel, plomo, cadmio)
+   y si se necesita informe de laboratorio del proveedor.
+3. Si aplica marcado CE dado el uso declarado del producto.
+4. Documentación que debo solicitar al proveedor antes del envío.</pre>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="co-head">⚠️ AVISO IMPORTANTE</div>
+      <p>El agente de cumplimiento <strong>acelera muchísimo la generación de documentación y checklists</strong>, pero la normativa aduanera y de sustancias químicas <strong>cambia por país y por clasificación exacta del producto</strong>. Trata la salida del agente como un <strong>borrador de trabajo cualificado</strong>, no como asesoría legal definitiva: para un lanzamiento a escala, <strong>valida los puntos críticos (REACH, clasificación arancelaria) con un agente de aduanas o asesor legal</strong> antes de comprometer el pedido grande.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FASE 5 ==================== -->
+<section class="page" id="fase5" aria-label="Fase 5: RFQ automatizada">
+  <header class="sec-head">
+    <div class="sec-icon">📨</div>
+    <div>
+      <div class="kicker">Sección 03 · Flujo de trabajo · Fase 5 de 5</div>
+      <h2>Fase 5 — Ejecución: RFQ automatizada y envío por Gmail</h2>
+      <p class="sec-sub">Toca ejecutar, no seguir planificando.</p>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Fases del flujo">
+    <button class="stp" data-nav="fase1"><b>1</b> Validación</button>
+    <button class="stp" data-nav="fase2"><b>2</b> Diseño</button>
+    <button class="stp" data-nav="fase3"><b>3</b> Sourcing</button>
+    <button class="stp" data-nav="fase4"><b>4</b> Normativa</button>
+    <button class="stp on" data-nav="fase5"><b>5</b> RFQ</button>
+  </nav>
+
+  <div class="card">
+    <p>Llegados aquí, ya tienes:</p>
+    <div style="margin:12px 0">
+      <span class="tag gr">✔ Idea validada</span>
+      <span class="tag gr">✔ Diseño viable industrialmente</span>
+      <span class="tag gr">✔ 3-5 proveedores comparados</span>
+      <span class="tag gr">✔ Checklist normativo</span>
+    </div>
+    <p><strong>Toca ejecutar, no seguir planificando.</strong></p>
+
+    <div class="callout ok">
+      <div class="co-head">💬 EJEMPLO · PROMPT DE EJECUCIÓN DE LA RFQ</div>
+      <div class="prompt-box">
+        <button class="copy-btn" type="button">📋 Copiar</button>
+<pre class="prompt">Genera una RFQ (Request for Quotation) formal para los 3 proveedores
+seleccionados de Zhongshan, con las siguientes especificaciones:
+- Producto: pin de esmalte duro, colección "constelaciones minimalistas"
+  (4 diseños), 3,2 cm, plateado oro.
+- Cantidad solicitada: 100 unidades por diseño (400 unidades totales)
+  como pedido de prueba.
+- Incoterm solicitado: FOB puerto de Shenzhen.
+- Plazo de producción máximo aceptable: 20 días laborables.
+- Adjunta los 4 mockups aprobados en la Fase 2.
+Envía la RFQ por email a cada proveedor usando mi cuenta de Gmail
+conectada, con seguimiento automático a los 3 días si no responden,
+y compárame las 3 ofertas cuando lleguen en una tabla única.</pre>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="co-head">🚀 AQUÍ SE DEMUESTRA QUE ACCIO WORK EJECUTA Y NO SOLO SUGIERE</div>
+      <p>El agente de sourcing <strong>redacta la RFQ</strong> con el formato y los términos comerciales correctos (incluyendo el <strong>Incoterm</strong>, que define quién asume qué riesgos y costes de transporte), <strong>la envía de verdad</strong> a través de tu Gmail conectado, <strong>hace seguimiento automático</strong> sin que tengas que acordarte, y <strong>monta la tabla comparativa de ofertas en cuanto llegan las respuestas</strong> —incluso si los proveedores responden en horario de China mientras tú duermes—.</p>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><b>1</b><span>RFQ redactada con Incoterm y términos correctos</span></div>
+      <div class="flow-step"><b>2</b><span>Envío real por Gmail conectado</span></div>
+      <div class="flow-step"><b>3</b><span>Seguimiento automático a los 3 días</span></div>
+      <div class="flow-step"><b>4</b><span>Tabla única comparando las 3 ofertas</span></div>
+      <div class="flow-step"><b>5</b><span>Aprobación explícita de la oferta ganadora</span></div>
+    </div>
+
+    <p>A partir de ahí, <strong>apruebas la oferta ganadora</strong> (una acción de alto riesgo que requiere tu <strong>confirmación explícita</strong>) y el flujo puede continuar hacia la <strong>generación del contrato de compra</strong>, la <strong>coordinación logística</strong> y, si lo tienes conectado, la <strong>actualización de tu ficha de producto en Shopify</strong> en cuanto el primer lote esté confirmado.</p>
+  </div>
+</section>
+
+<!-- ==================== GLOSARIO ==================== -->
+<section class="page" id="glosario" aria-label="Glosario técnico">
+  <header class="sec-head">
+    <div class="sec-icon">📖</div>
+    <div>
+      <div class="kicker">Sección 04 · Referencia rápida</div>
+      <h2>Glosario técnico</h2>
+      <p class="sec-sub">Los 11 términos clave del documento. Usa el buscador para filtrar.</p>
+    </div>
+  </header>
+
+  <input type="search" class="search-box" id="glossSearch" placeholder="🔍 Buscar término… (ej. MOQ, REACH, Incoterms)" aria-label="Buscar en el glosario">
+
+  <div id="glossGrid">
+    <div class="gloss-card"><h4>MOQ (Minimum Order Quantity)</h4><p>Cantidad mínima de unidades que un proveedor acepta fabricar en un solo pedido. Determina tu inversión mínima de entrada.</p></div>
+    <div class="gloss-card"><h4>RFQ (Request for Quotation)</h4><p>Solicitud formal de cotización enviada a uno o varios proveedores, especificando producto, cantidad, plazos y condiciones.</p></div>
+    <div class="gloss-card"><h4>Incoterms</h4><p>Reglas comerciales internacionales (FOB, EXW, DDP, etc.) que definen en qué punto del transporte se transfieren el riesgo y el coste entre comprador y vendedor.</p></div>
+    <div class="gloss-card"><h4>FOB (Free On Board)</h4><p>Incoterm en el que el vendedor asume los costes hasta subir la mercancía al barco/avión en el puerto de origen; a partir de ahí, el riesgo y el flete son responsabilidad del comprador.</p></div>
+    <div class="gloss-card"><h4>Hard enamel vs. soft enamel</h4><p>Dos técnicas de fabricación de pines: en hard enamel el esmalte rellena al 100% y se pule hasta quedar liso; en soft enamel el relieve del diseño queda visible al tacto.</p></div>
+    <div class="gloss-card"><h4>REACH</h4><p>Reglamento europeo sobre registro, evaluación, autorización y restricción de sustancias químicas; crítico para metales pesados en productos metálicos.</p></div>
+    <div class="gloss-card"><h4>Marcado CE</h4><p>Declaración de conformidad con la legislación de seguridad de productos de la UE, obligatoria solo para determinadas categorías reguladas.</p></div>
+    <div class="gloss-card"><h4>Agente (en Accio Work)</h4><p>Unidad de IA especializada (mercado, diseño, sourcing, cumplimiento, logística, marketing) que ejecuta tareas de forma autónoma dentro de límites de permisos definidos.</p></div>
+    <div class="gloss-card"><h4>Orquestación dinámica</h4><p>Mecanismo por el cual Accio Work ensambla automáticamente el equipo de agentes necesario según el objetivo descrito, en lugar de exigir configuración manual.</p></div>
+    <div class="gloss-card"><h4>Sandbox / ejecución controlada</h4><p>Entorno aislado donde los agentes operan; las acciones de alto riesgo requieren aprobación explícita del usuario antes de ejecutarse.</p></div>
+    <div class="gloss-card"><h4>Skill (habilidad reutilizable)</h4><p>Flujo de trabajo encapsulado que puede guardarse, reutilizarse o compartirse dentro del ecosistema de Accio Work.</p></div>
+  </div>
+  <p class="no-results" id="noResults">😕 Ningún término coincide con la búsqueda.</p>
+</section>
+
+<!-- ==================== BUENAS PRÁCTICAS ==================== -->
+<section class="page" id="practicas" aria-label="Buenas prácticas y seguridad">
+  <header class="sec-head">
+    <div class="sec-icon">🛡️</div>
+    <div>
+      <div class="kicker">Sección 05 · Seguridad y cierre</div>
+      <h2>Mejores prácticas y consejos de seguridad</h2>
+      <p class="sec-sub">Marca cada práctica a medida que la incorpores a tu flujo de trabajo.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <p id="checkProgress">Progreso: <b>0 / 6</b> prácticas incorporadas</p>
+    <div id="checkList">
+      <label class="check-item"><input type="checkbox"><span><b>Empieza con pedidos de prueba pequeños.</b> Usa el MOQ mínimo negociable para validar calidad física del producto antes de comprometer un pedido grande, por buena que parezca la oferta sobre el papel.</span></label>
+      <label class="check-item"><input type="checkbox"><span><b>Revisa siempre las acciones de alto riesgo antes de aprobarlas.</b> El sandbox de permisos existe precisamente para que tú tengas la última palabra en pagos, envío de compromisos vinculantes o acceso a archivos privados: no lo desactives ni apruebes en bloque sin mirar.</span></label>
+      <label class="check-item"><input type="checkbox"><span><b>No trates el checklist normativo como asesoría legal cerrada.</b> Es un punto de partida sólido y verificado contra datos reales, pero la clasificación arancelaria exacta y los umbrales REACH deben confirmarse con un profesional para pedidos de volumen significativo.</span></label>
+      <label class="check-item"><input type="checkbox"><span><b>Vigila el consumo de créditos en flujos largos.</b> Las negociaciones multironda con varios proveedores en paralelo son la operación que más créditos consume; monitoriza el panel antes de lanzar un flujo extenso sin supervisión.</span></label>
+      <label class="check-item"><input type="checkbox"><span><b>Conecta solo los plugins que realmente vas a usar.</b> Cada conector (Gmail, WhatsApp, Shopify...) amplía la superficie de acciones que el agente puede ejecutar en tu nombre; mantener la lista de conectores ajustada a tu flujo real facilita auditar qué puede hacer el sistema.</span></label>
+      <label class="check-item"><input type="checkbox"><span><b>Aprovecha las “skills” reutilizables.</b> Si vas a lanzar más de un producto con un proceso similar, encapsula el flujo completo (Fases 1 a 5) como una skill: te ahorrará reescribir los prompts cada vez.</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🗺️ El mapa completo</h3>
+    <p>Con esto tienes el mapa completo: desde validar si tu idea de pines esmaltados tiene mercado real, hasta tener una RFQ enviada, respondida y comparada por un equipo de agentes de IA que trabaja mientras tú te dedicas a lo que de verdad diferencia tu marca.</p>
+    <div class="callout info" style="margin-bottom:0">
+      <div class="co-head">🎯 CONCLUSIÓN</div>
+      <p>La barrera de la manufactura <strong>ya no es la falta de contactos en una fábrica en Zhongshan</strong>: es <strong>lo bien que sepas dirigir al equipo de agentes</strong> que ahora tienes a tu disposición.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CRÉDITOS ==================== -->
+<section class="page" id="creditos" aria-label="Créditos">
+  <header class="sec-head">
+    <div class="sec-icon">👤</div>
+    <div>
+      <div class="kicker">Créditos del tutorial</div>
+      <h2>CRÉDITOS</h2>
+    </div>
+  </header>
+
+  <div class="cover">
+    <svg class="cover-svg" viewBox="0 0 1280 720" role="img" aria-label="Animación del flujo de Accio Work: la idea entra en el orquestador de agentes IA, que busca proveedores en Zhongshan, envía la RFQ y recibe ofertas">
+      <use href="#cover-art"></use>
+    </svg>
+  </div>
+
+  <div class="card">
+    <div class="credits-hero">
+      <div class="avatar">RS</div>
+      <h3>Rubén Sbarsky</h3>
+      <p class="role">Autor del tutorial</p>
+      <p style="color:#cbd5e1;margin-top:12px;font-size:17px"><strong>El Tutorial Definitivo sobre Accio Work</strong><br>De la Idea a la Orden de Producción Global en Minutos</p>
+      <div class="dt-row" style="margin-top:16px">
+        <div class="chip">📅 Fecha: <b>23/08/2026</b></div>
+        <div class="chip">🕑 Hora: <b>14:15:33</b></div>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin-top:16px">📚 Tutorial elaborado únicamente con <strong>fines educativos y de divulgación</strong>.</p>
+    </div>
+    <div class="latin">Fiat iustitia, ruat caelum.</div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="f-row">📚 Tutorial solo con fines Educativos y Divulgación</div>
+  <div class="f-row">👨‍💻 Créditos: <span class="f-brand">Rubén Sbarsky</span></div>
+  <div class="f-row">📅 FECHA: 23/08/2026 &nbsp;·&nbsp; Hora: 14:15:33</div>
+  <div class="f-latin">Fiat iustitia, ruat caelum.</div>
+</footer>
+
+<button id="backTop" aria-label="Volver arriba" title="Volver arriba">↑</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- SPA ---------- */
+  var pages = document.querySelectorAll('.page');
+  var navBtns = document.querySelectorAll('.nav-btn');
+  var navScroll = document.getElementById('navScroll');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function refreshSVGs(){
+    var svgs = document.querySelectorAll('svg.cover-svg');
+    for (var i = 0; i < svgs.length; i++){
+      try {
+        if (reduceMotion.matches) { svgs[i].pauseAnimations(); }
+        else { svgs[i].unpauseAnimations(); }
+      } catch(e){}
+    }
+  }
+
+  function showPage(id){
+    pages.forEach(function(p){
+      if (p.id === id) { p.classList.add('active'); }
+      else { p.classList.remove('active'); }
+    });
+    navBtns.forEach(function(b){
+      var on = b.getAttribute('data-nav') === id;
+      b.classList.toggle('on', on);
+      if (on) {
+        b.setAttribute('aria-current','page');
+        try { b.scrollIntoView({inline:'center', block:'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth'}); } catch(e){}
+      } else { b.removeAttribute('aria-current'); }
+    });
+    window.scrollTo({top:0, behavior:'auto'});
+    updateProgress();
+    refreshSVGs();
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(function(el){
+    el.addEventListener('click', function(){
+      showPage(el.getAttribute('data-nav'));
+    });
+  });
+
+  /* ---------- Barra de progreso ---------- */
+  var bar = document.getElementById('progressBar');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* ---------- Volver arriba ---------- */
+  var backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', function(){
+    backTop.classList.toggle('show', window.scrollY > 320);
+  }, {passive:true});
+  backTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+  });
+
+  /* ---------- Acordeones ---------- */
+  document.querySelectorAll('.acc-head').forEach(function(head){
+    head.addEventListener('click', function(){
+      var acc = head.parentElement;
+      var open = acc.classList.toggle('open');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* ---------- Tabs ---------- */
+  document.querySelectorAll('.tabbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var group = btn.getAttribute('data-group');
+      var panel = btn.getAttribute('data-panel');
+      document.querySelectorAll('.tabbtn[data-group="' + group + '"]').forEach(function(b){
+        b.classList.toggle('on', b === btn);
+      });
+      document.querySelectorAll('.tabpanel').forEach(function(p){
+        p.classList.toggle('on', p.id === panel);
+      });
+    });
+  });
+
+  /* ---------- Copiar prompts ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.parentElement.querySelector('pre');
+      var txt = pre.textContent;
+      function done(){ btn.textContent = '✅ Copiado'; setTimeout(function(){ btn.textContent = '📋 Copiar'; }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* ---------- Calculadora de dilución del troquel ---------- */
+  var inpMolde = document.getElementById('calcMolde');
+  var inpUni = document.getElementById('calcUnidades');
+  var outUd = document.getElementById('calcUnidad');
+  var outRef = document.getElementById('calcRef');
+  function calcMold(){
+    var c = parseFloat(inpMolde.value) || 0;
+    var u = parseFloat(inpUni.value) || 0;
+    if (c > 0 && u > 0){
+      var per = c / u;
+      outUd.textContent = per.toFixed(2).replace('.', ',') + ' €';
+      if (u <= 150){
+        outRef.textContent = '📌 Según el tutorial: en ~100 unidades el troquel puede suponer el 30–50 % del coste total del pedido.';
+      } else if (u >= 800){
+        outRef.textContent = '📌 Según el tutorial: en ~1.000 unidades el troquel se diluye a menos del 5 % del coste.';
+      } else {
+        outRef.textContent = '📌 El troquel se diluye al crecer el volumen: compara 100 vs 1.000 unidades para ver el efecto sobre tu punto de equilibrio.';
+      }
+    } else {
+      outUd.textContent = '—';
+      outRef.textContent = 'Introduce un coste de molde y una cantidad de unidades.';
+    }
+  }
+  if (inpMolde){ inpMolde.addEventListener('input', calcMold); inpUni.addEventListener('input', calcMold); calcMold(); }
+  document.querySelectorAll('.preset').forEach(function(p){
+    p.addEventListener('click', function(){ inpUni.value = p.getAttribute('data-u'); calcMold(); });
+  });
+
+  /* ---------- Buscador del glosario ---------- */
+  var gs = document.getElementById('glossSearch');
+  if (gs){
+    gs.addEventListener('input', function(){
+      var q = gs.value.toLowerCase().trim();
+      var visible = 0;
+      document.querySelectorAll('#glossGrid .gloss-card').forEach(function(c){
+        var match = c.textContent.toLowerCase().indexOf(q) !== -1;
+        c.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+    });
+  }
+
+  /* ---------- Checklist de buenas prácticas ---------- */
+  var checkInputs = document.querySelectorAll('#checkList input[type="checkbox"]');
+  var checkProgress = document.getElementById('checkProgress');
+  function updateChecks(){
+    var n = 0;
+    checkInputs.forEach(function(cb){
+      cb.closest('.check-item').classList.toggle('done', cb.checked);
+      if (cb.checked) n++;
+    });
+    checkProgress.innerHTML = 'Progreso: <b>' + n + ' / ' + checkInputs.length + '</b> prácticas incorporadas';
+  }
+  checkInputs.forEach(function(cb){ cb.addEventListener('change', updateChecks); });
+
+  /* ---------- Movimiento reducido ---------- */
+  function applyMotionPref(){ refreshSVGs(); }
+  if (reduceMotion.addEventListener){ reduceMotion.addEventListener('change', applyMotionPref); }
+  applyMotionPref();
+})();
+</script>
+</body>
+</html>
